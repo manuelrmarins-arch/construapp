@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>ConstruApp</title>
+<meta name="claude:search" content="Aplicación para el teléfono que convierte la foto de un croquis de construcción en un plano a escala con puntos de agua, electricidad, muros, puertas y ventanas, y calcula el presupuesto de materiales. Se corrige tocando el dibujo y se ponen precios propios. En español, portugués e inglés, con modo sencillo y modo ingeniero. Aspecto oscuro con naranja y plano azul. También: lector de planos, cómputos métricos, metrados, floor plan from photo, material takeoff.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e151d"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#131c25;--ink:#f2f5f8;--mut:#a3b2c2;--line:#2a3848;--soft:#1b2633;--blue:#0e151d;--act:#ff9a4d;--or:#ff7a1a;--warn:#ffb27a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:140px}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:36px}h2{font-size:24px}h3{font-size:18px}p{margin:0}
+.w{max-width:960px;margin:auto;padding:0 16px}
+.blue{background:var(--blue);color:#fff}
+header .w{display:flex;align-items:center;gap:8px;min-height:60px}
+header h2{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:21px}
+button,.btn{font:600 16px/1.2 Barlow,system-ui,sans-serif;min-height:48px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:#243142;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:disabled{opacity:.5}
+.pri{background:var(--or);border-color:var(--or);color:#1c0d00}
+.blue button:not(.pri),.gh{background:transparent;border-color:#4a5b6d;color:#fff}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+label.btn:focus-within{outline:3px solid #fff;outline-offset:2px}
+input,select,textarea{font:16px/1.3 Barlow,system-ui,sans-serif;width:100%;min-height:48px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#101922;color:var(--ink)}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;accent-color:var(--or);flex:none}
+.file{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}
+.f{display:block;font-size:14px;color:var(--mut)}.f>span{display:block;margin-bottom:4px}
+.ck{display:flex;gap:10px;align-items:center;min-height:46px}
+.sec{padding-block:24px}.sec+.sec{border-top:1px solid var(--line)}.stk>*+*{margin-top:14px}
+.mut{color:var(--mut);font-size:15px}.warn{color:var(--warn)}
+nav{position:fixed;inset:auto 0 0;background:#0b1118;border-top:1px solid var(--line);z-index:5}
+nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px env(safe-area-inset-bottom)}
+nav button{border:0;background:none;border-radius:0;min-height:62px;padding:6px 2px;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+nav button[aria-current=page]{color:var(--act);box-shadow:inset 0 3px var(--or)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}
+.hero{padding-block:22px 26px}.hero p{max-width:34em;margin:10px 0 18px;color:#c3cfdb}
+.hero svg{display:block;width:100%;height:auto}
+.obra{display:grid;grid-template-columns:112px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.obra .mini{background:#174a9c;border-radius:6px;height:84px;padding:0;border:0;overflow:hidden}
+.obra .nm{border:0;padding:0;background:none;justify-content:flex-start;text-align:left;font-size:18px;min-height:32px}
+#lz{overflow:auto;background:#174a9c;touch-action:pan-x pan-y}
+#lz svg{display:block;user-select:none;-webkit-user-select:none}
+.bar{display:flex;gap:8px;overflow-x:auto;padding-block:8px;scrollbar-width:none}.bar button{flex:none;min-height:44px;padding:8px 13px;font-size:15px}
+.blue .bar button[aria-pressed=true],.blue.bar button[aria-pressed=true],.blue .bar [aria-pressed=true]:not(.pri){background:var(--or);color:#1c0d00;border-color:var(--or)}
+#pan{position:fixed;inset:auto 0 62px;background:var(--soft);border-top:3px solid var(--or);z-index:4;max-height:46vh;overflow:auto;box-shadow:0 -8px 24px #0003;padding-block:14px}
+#pan .hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}#pan h3{flex:1}
+ul{margin:0;padding-left:20px}li+li{margin-top:6px}
+.el{display:flex;width:100%;justify-content:space-between;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;font-weight:500;text-align:left;background:none}
+.el b{font-weight:500;color:var(--mut);text-align:right;font-size:15px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 92px 104px;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:end}
+.it .n{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-weight:600}.it .n>span{white-space:nowrap;flex:none}
+.it .d{align-self:center;font-size:14px;color:var(--mut);overflow-wrap:anywhere}.it .f{font-size:13px}.it a{color:var(--act)}
+.tot{font:700 42px/1.05 "Barlow Semi Condensed",Barlow,sans-serif;overflow-wrap:anywhere}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:7px 0}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;margin-top:10px}.cat i{grid-column:1/-1;height:8px;background:#ffffff2b}.cat i::before{content:"";display:block;height:100%;width:var(--p);background:var(--or)}
+.ph{display:flex;gap:10px;flex-wrap:wrap}.ph img{height:150px;max-width:100%;border-radius:6px;object-fit:contain;background:var(--soft)}
+.box{background:var(--soft);padding:14px 16px;border-radius:8px}
+#ref{max-width:100%;max-height:60vh;display:block;margin:auto}
+#toast{position:fixed;inset:auto 16px 78px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:12px}#toast[hidden]{display:none}#toast{pointer-events:none}
+#toast button{pointer-events:auto;background:none;color:inherit;border-color:currentColor;min-height:38px;padding:6px 12px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:bottom}th:first-child,td:first-child{text-align:left}.it .n b{font-weight:600}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--act)}
+.top{display:flex;align-items:center;gap:12px;min-height:64px}.top img{border-radius:10px;display:block}.top h1{font-size:30px}.top h1 b{color:var(--or)}
+.logo{display:block;width:min(172px,46vw);height:auto;margin:14px auto 8px;border-radius:24px}.lema{text-align:center;font-size:18px;color:var(--mut);max-width:24em;margin:0 auto 16px;text-wrap:balance}
+.go{width:100%;min-height:66px;font:700 23px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;border-radius:14px}
+.tile{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;text-align:left;justify-content:stretch;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;min-height:84px}
+.tile i{width:52px;height:52px;border-radius:14px;background:#101922;border:1px solid var(--line);display:grid;place-items:center;color:var(--or)}.tile svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8}
+.tile b{display:block;font-size:19px}.tile small{display:block;color:var(--mut);font-weight:400;font-size:15px;margin-top:2px}
+ol.paso{padding:0;margin:0;list-style:none;counter-reset:p}.paso li{counter-increment:p;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;margin:0;padding:14px 0;border-top:1px solid var(--line)}.paso li::before{content:counter(p);width:36px;height:36px;border-radius:50%;background:var(--or);color:#1c0d00;font-weight:700;display:grid;place-items:center}
+a.btn{text-decoration:none}
+.prog{height:8px;border-radius:4px;background:#243142;overflow:hidden}.prog i{display:block;height:100%;background:var(--or)}
+.ops{border:0;padding:0;margin:0}.ops legend{padding:0}.ops .ck{min-height:56px;padding:6px 14px;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font-weight:600}.ops input{width:22px;min-height:22px;height:22px;accent-color:var(--or);flex:none;padding:0}.ops .ck:has(:checked){border-color:var(--or)}
+.fijo [data-s]{cursor:default}.fila{display:grid;grid-template-columns:minmax(0,1fr) 74px 74px 48px;gap:8px;align-items:end;padding:8px 0}.fila button{padding:0;font-size:22px}
+@media(min-width:760px){.dos{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.hero .w{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;align-items:center}h1{font-size:46px}}
+</style></head><body>
+<div id="app"><div class="blue hero"><div class="w"><h1>ConstruApp</h1><p>Abriendo tus obras…</p></div></div></div>
+<div id="toast" role="status" hidden></div>
+<script src="idioma.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body></html>
