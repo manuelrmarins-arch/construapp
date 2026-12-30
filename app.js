@@ -10,7 +10,7 @@ const EJ=()=>({id:'ejemplo',nombre:'Casa de ejemplo',ej:true,act:0,pais:prefs.pa
  abert:[['puerta','m2',1.1,1,2.1],['puerta','m5',2.7,.8,2.1],['puerta','m6',3.6,.9,2.1],['puerta','m6',5.2,.7,2.1],['puerta','m7',.7,.7,2.1],['ventana','m1',2.2,1.8,1.2,.9],['ventana','m1',6.3,1.5,1.2,.9],['ventana','m2',3.3,1.2,1,1.1],['ventana','m2',5.5,.6,.5,1.8]].map(([tipo,muro,pos,ancho,alto,ant])=>({tipo,muro,pos,ancho,alto,ant})),
  puntos:[['af',2.6,5.75,1.1],['ac',3.2,5.75,1.1],['de',3.8,5.75,.4],['af',4.8,5.7,.5],['ac',4.8,5.05,.5],['de',5.5,5.7,.1],['af',6.2,4.6,.6],['af',7.75,5.4,1],['de',7.75,4.8,.4],['to',.2,1,.4],['to',4.3,.5,.4],['to',7.8,1,.4],['to',4.75,1.2,.4],['to',.2,4.7,1.1],['t2',7.75,4.1,1.2],['in',.3,3.3,1.1],['in',4.3,2,1.1],['in',5.9,3.7,1.1],['lu',2.2,1.4,2.5],['lu',2.2,4.4,2.5],['lu',6.2,1.4,2.5],['lu',5.5,4.6,2.5],['ta',.2,5.6,1.6]].map(([tipo,x,y,h])=>({tipo,x,y,h})),
  amb:[['Sala',0,0,4.5,3.5],['Cocina',0,3.5,4.5,6],['Dormitorio',4.5,0,8,3.5],['Baño',4.5,3.5,6.5,6],['Lavado',6.5,3.5,8,6]].map(([nombre,a,b,c,d])=>({nombre,pol:[[a,b],[c,b],[c,d],[a,d]]})),par:{altura:2.5,piso:.1,bolsa:PAIS[prefs.pais]?.[4]||50}})});
-let obras={},cur=null,view='obras',sel=null,zoom=1,capas={agua:true,elec:true,cotas:true},hist=[],fotos=[],notas='',ocupado=null,foto=false,sample=null,lim=null,downloads=null,nube='',push=null,borra='',instalar=null;const SOLA=!window.claude;
+let obras={},cur=null,view='obras',sel=null,zoom=1,capas={agua:true,elec:true,cotas:true},hist=[],fotos=[],notas='',ocupado=null,foto=false,sample=null,lim=null,downloads=null,nube='',push=null,borra='',instalar=null;const SOLA=!window.claude,WV=/; wv\)/.test(navigator.userAgent);let sincam=false;
 /* Las obras guardadas por versiones anteriores se completan al abrirlas. */
 const alDia=o=>{if(!Array.isArray(o.plano?.falta))o.plano=normal(o.plano);return o};
 try{for(const o of JSON.parse(LS.get('cap-obras')||'[]'))if(o&&o.id)obras[o.id]=alDia(o)}catch{}
@@ -92,7 +92,8 @@ crear(){return`<header class="blue"><div class="w"><h2>Crear el croquis</h2></di
  <button class="${lim?'':'pri '}go" data-a="generar">Crear croquis</button><button data-a="vacia">Prefiero dibujar desde cero</button>${SOLA&&!lim?'<p class="mut">Si conectas la IA en Ajustes, también puedes describir la obra con tus palabras.</p>':''}</div>`},
 obras(){const l=vivas(),B=h=>`<header class="blue"><div class="w top"><img src="icon-192.png" alt="" width="42" height="42"><h1 class="nt">Constru<b>App</b></h1></div></header>`,
   t=(k,a,b,x)=>`<i><svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg></i><span><b>${a}</b><small>${b}</small></span>`;return B()+`<div class="w" style="padding-bottom:22px"><img class="logo" src="logo.svg" alt="ConstruApp" width="172" height="172"><p class="lema">De tu croquis en papel al plano y al presupuesto</p>
- <label class="btn pri go">Tomar foto del croquis<input class="file" type="file" id="cam" accept="image/*" capture="environment"></label>
+ <label class="btn pri go">Tomar foto del croquis<input class="file" type="file" id="cam" accept="image/*" ${WV?'':'capture="environment"'}></label>
+ ${sincam?`<p id="sincam" class="box" role="status">La cámara no se abrió aquí. Toma la foto con la cámara de tu teléfono, vuelve y toca "Elegir de la galería".</p>`:''}
  <div class="dos"><label class="btn tile">${t('gal','Elegir de la galería','Usa una foto que ya tienes')}<input class="file" type="file" id="gal" accept="image/*" multiple></label>
  <button class="tile" data-go="crear">${t('casa','No tengo croquis','Dame los datos y la app lo dibuja')}</button>
  ${instalar?`<button class="tile" data-a="instala">${t('inst','Instalar en el teléfono','Ábrela desde tu pantalla de inicio')}</button>`:''}</div></div>
@@ -217,7 +218,7 @@ function anadir(t){let id;cambiar(p=>{const xs=p.muros.flatMap(m=>[m.x1,m.x2]),y
 function crear(plano,nombre){const id='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),pr=vivas().find(o=>!o.ej&&o.pais===prefs.pais);plano.par.bolsa=pr?.plano.par.bolsa||PAIS[prefs.pais]?.[4]||50;
   obras[id]={id,nombre,act:0,pais:pr?.pais||prefs.pais,moneda:pr?.moneda||PAIS[prefs.pais]?.[3]||'USD',lugar:pr?.lugar||'',precios:pr?JSON.parse(JSON.stringify(pr.precios)):{},cant:{},extra:[],plano};cur=id;hist=[];zoom=1;foto=false;guardar();return id}
 addEventListener('change',e=>{const t=e.target,i=t.id,v=t.value;if(!i)return;
-  if(['cam','gal','mas'].includes(i)){const l=[...t.files];t.value='';cargar(l,i!=='mas');return}
+  if(['cam','gal','mas'].includes(i)){const l=[...t.files];t.value='';salio=true;if(i==='cam')sincam=false;cargar(l,i!=='mas');return}
   if(i.startsWith('pf-')){prefs[i.slice(3)]=v;LANG=prefs.lang;LS.set('cap-prefs',JSON.stringify(prefs));if(i==='pf-pais'&&obras.ejemplo?.ej&&!obras.ejemplo.act)obras.ejemplo=EJ();return pinta()}
   if(i.startsWith('qc-'))return;
   if(i.startsWith('cr-')){const[,k,j]=i.split('-');if(k==='pts')crea.pts=t.checked;else if(k==='ancho')crea.ancho=clamp(n2(v,0),0,200);else if(j!=null&&crea.filas[j])crea.filas[j][k]=k==='n'?v.slice(0,40):clamp(n2(v,0),0,100);guCrea();return}
@@ -231,6 +232,9 @@ addEventListener('change',e=>{const t=e.target,i=t.id,v=t.value;if(!i)return;
   const m=/^(q|pr|xn)-(\w+)$/.exec(i);if(m)cambiar((p,o)=>{const[,a,id]=m,x=o.extra.find(q=>q.id===id),n=n2(a==='pr'&&LANG!=='en'&&/^\s*[1-9]\d{0,2}(\.\d{3})+\s*$/.test(v)?v.replace(/\./g,''):v,NaN),ok=Number.isFinite(n)&&n>=0;
     if(x){if(a==='xn')x.nom=v.slice(0,80);else if(a==='q')x.q=ok?n:0;else x.p=ok?n:null}
     else if(a==='q'){if(ok)o.cant[id]=n;else delete o.cant[id]}else if(ok)o.precios[id]={v:n};else delete o.precios[id]})});
+/* Dentro de otras apps la cámara puede estar bloqueada: si nada se abre, se explica cómo seguir. */
+let salio=false;addEventListener('blur',()=>salio=true);document.addEventListener('visibilitychange',()=>salio=true);
+document.addEventListener('click',e=>{if(e.target.id!=='cam')return;salio=false;setTimeout(()=>{if(!salio&&view==='obras'&&!sincam){sincam=true;pintaYa()}},1500)});
 addEventListener('input',e=>{if(e.target.id==='notas'||e.target.id==='orden')notas=e.target.value;if(e.target.id==='cr-desc'){crea.desc=e.target.value;guCrea()}if(e.target.id==='busca'){busca=e.target.value;tope=30;$('lista').innerHTML=lista();traducir($('lista'))}});
 let drag=null,movio=false;
 addEventListener('click',e=>{const b=e.target.closest('button,[data-s]');if(!b)return;let d=b.dataset;
