@@ -2,6 +2,8 @@
 
 Del croquis en papel al plano y al presupuesto de materiales.
 
+Abrir o instalar: https://manuelrmarins-arch.github.io/construapp/
+
 - Lee la foto de un croquis, o crea el croquis con los ambientes y medidas que escribas.
 - Pregunta lo que falta o no está claro.
 - Dibuja el plano con puntos de agua y electricidad, y calcula los materiales.
